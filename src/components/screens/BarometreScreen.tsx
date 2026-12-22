@@ -3,7 +3,7 @@ import { useEtatDeManche } from '@/stores/partieStore'
 import { idsDejaVus, useMarquerVu } from '@/stores/vuStore'
 import { usePreferencesStore } from '@/stores/preferencesStore'
 import { EcranDeMode } from '@/components/game'
-import { Button, Icon } from '@/components/ui'
+import { Button, Icon, Tampon } from '@/components/ui'
 import { useGameStore } from '@/stores'
 import {
   ECART_ACCEPTABLE,
@@ -64,7 +64,10 @@ function Cadran({
 
       {cibleVisible && (
         <>
-          <div
+          <motion.div
+            initial={{ opacity: 0, scaleX: 0 }}
+            animate={{ opacity: 1, scaleX: 1 }}
+            transition={{ duration: 0.35, ease: 'easeOut' }}
             className="absolute inset-y-0 bg-aplat-1"
             style={{ left: `${debutZone}%`, width: `${finZone - debutZone}%` }}
             aria-hidden="true"
@@ -254,7 +257,7 @@ export function BarometreScreen() {
               </p>
 
               {session.phase === 'verdict' && (
-                <div
+                <Tampon
                   className={cn(
                     'mt-4 rounded-control border-2 border-ink px-4 py-3 text-center font-display text-2xl uppercase tracking-tight',
                     verdict === 'plein-centre' && 'bg-aplat-4 text-tile-ink border-tile-ink',
@@ -267,7 +270,7 @@ export function BarometreScreen() {
                     : verdict === 'dans-le-mille-large'
                       ? `${ECART_PLEIN_CENTRE} points de marge, il en manquait peu`
                       : `Plus de ${ECART_ACCEPTABLE} points d’écart`}
-                </div>
+                </Tampon>
               )}
             </motion.div>
           )}

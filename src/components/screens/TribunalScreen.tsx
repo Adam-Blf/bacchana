@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from 'react'
 import { useEtatDeManche } from '@/stores/partieStore'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Button, Icon } from '@/components/ui'
+import { Button, Chiffre, Icon, Tampon } from '@/components/ui'
 import { EcranDeMode } from '@/components/game'
 import { useGameStore } from '@/stores'
 import { interpolate } from '@/core/engine/interpolate'
@@ -290,7 +290,7 @@ export function TribunalScreen() {
                       className="min-h-[64px] rounded-card bg-surface border-2 border-ink shadow-gravure flex flex-col items-center justify-center gap-1 transition-colors focus-ring-neon disabled:opacity-40"
                     >
                       <Icon name="pouce-bas" className="w-5 h-5 text-neon" aria-hidden="true" />
-                      <span className="font-mono tabular-nums text-lg font-bold text-ink">{votesGuilty}</span>
+                      <span className="font-mono tabular-nums text-lg font-bold text-ink"><Chiffre valeur={votesGuilty} /></span>
                       <span className="text-[10px] font-mono text-ink-muted uppercase">Coupable</span>
                     </button>
                     <button
@@ -299,15 +299,13 @@ export function TribunalScreen() {
                       className="min-h-[64px] rounded-card bg-surface border-2 border-ink shadow-gravure flex flex-col items-center justify-center gap-1 transition-colors focus-ring-neon disabled:opacity-40"
                     >
                       <Icon name="pouce-haut" className="w-5 h-5 text-success" aria-hidden="true" />
-                      <span className="font-mono tabular-nums text-lg font-bold text-ink">{votesInnocent}</span>
+                      <span className="font-mono tabular-nums text-lg font-bold text-ink"><Chiffre valeur={votesInnocent} /></span>
                       <span className="text-[10px] font-mono text-ink-muted uppercase">Non coupable</span>
                     </button>
                   </div>
 
                   {verdict && (
-                    <motion.p
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
+                    <Tampon
                       aria-live="polite"
                       className={cn(
                         'mt-6 font-display text-2xl uppercase tracking-tight',
@@ -325,7 +323,7 @@ export function TribunalScreen() {
                         <Icon name="pouce-haut" className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
                       )}
                       {verdict === 'guilty' ? 'Coupable - 1 pénalité' : 'Non coupable - libéré'}
-                    </motion.p>
+                    </Tampon>
                   )}
                 </>
               )}

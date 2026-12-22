@@ -3,7 +3,7 @@ import { idsDejaVus, useMarquerVu } from '@/stores/vuStore'
 import { usePreferencesStore } from '@/stores/preferencesStore'
 import { AnimatePresence, motion } from 'framer-motion'
 import { EcranDeMode } from '@/components/game'
-import { Button, Icon } from '@/components/ui'
+import { Button, Chiffre, Icon } from '@/components/ui'
 import { useGameStore } from '@/stores'
 import {
   answerCorrect,
@@ -90,7 +90,7 @@ export function QuizScreen() {
         <div className="mt-2 inline-flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-pill bg-aplat-1 text-tile-ink border border-tile-ink font-mono text-xs font-bold tabular-nums">
             <Icon name="flamme" className="w-3.5 h-3.5" aria-hidden="true" />
-            Cagnotte : {pot}
+            Cagnotte : <Chiffre valeur={pot} />
           </span>
           <span className="font-mono text-xs text-ink-muted tabular-nums">
             {session.turnNumber}/{total}

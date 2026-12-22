@@ -65,7 +65,7 @@ export default defineConfig({
         // Facturation et analytics sont charges a la demande : les precacher imposait
         // 1 Mo de telechargement a tout visiteur, y compris celui qui refuse les
         // cookies et n'ouvre jamais le paywall.
-        globIgnores: ['**/vendor-billing-*.js', '**/vendor-analytics-*.js'],
+        globIgnores: ['**/vendor-billing-*.js', '**/vendor-analytics-*.js', '**/vendor-monitoring-*.js'],
         // Fonts are self-hosted (no-CDN rule) - precache covers them via globPatterns.
         runtimeCaching: [],
       },
@@ -91,11 +91,19 @@ export default defineConfig({
       output: {
         manualChunks: (id) => {
           if (id.includes('node_modules')) {
-            if (id.includes('framer-motion')) return 'vendor-motion'
-            if (id.includes('zustand')) return 'vendor-state'
-            if (id.includes('posthog-js')) return 'vendor-analytics'
+            // Les trois SDK charges a la demande, AVEC leurs dependances. Ne nommer
+            // que `posthog-js` laissait `@posthog/*` et tout `@sentry/*` tomber dans
+            // le fourre-tout `vendor`, importe par l'entree : 1 060 Ko telecharges
+            // avant le premier ecran en production, contre 584 en local ou les cles
+            // sont absentes et ou Sentry disparait du build. Voir check_entree.mjs.
+            if (/node_modules\/@?posthog/.test(id)) return 'vendor-analytics'
+            if (/node_modules\/@sentry/.test(id)) return 'vendor-monitoring'
             if (id.includes('@revenuecat')) return 'vendor-billing'
-            return 'vendor'
+            if (/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(id)) return 'vendor-motion'
+            if (id.includes('zustand')) return 'vendor-state'
+            if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'vendor'
+            // Le reste va ou il sert : pas de fourre-tout, une dependance d'un seul
+            // ecran voyage avec cet ecran.
           }
         },
       },

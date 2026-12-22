@@ -8,6 +8,8 @@ import { usePromptStore } from '@/stores/promptStore'
 interface AppState {
   // Navigation
   currentScreen: AppScreen
+  /** Sens du dernier changement d'ecran : 1 on avance, -1 on revient. Lu par la transition d'App. */
+  sens: 1 | -1
   navigateTo: (screen: AppScreen, opts?: { replace?: boolean }) => void
   goBack: () => void
   /** Vrai s'il existe un ecran sous celui-ci, donc si `goBack` a une destination. */
@@ -48,6 +50,7 @@ export const useAppStore = create<AppState>()(
       // Navigation - chaque lancement demarre sur la saisie des joueurs :
       // une ouverture d'app est une nouvelle tablee (decision 2026-08-02).
       currentScreen: 'welcome',
+      sens: 1,
       navigateTo: (screen, opts) => (opts?.replace ? navReplace(screen) : navPush(screen)),
       goBack: () => navBack(),
       peutRemonter: () => peutRemonter(),
@@ -121,11 +124,11 @@ useAppStore.subscribe(ecrireReprise)
 // All screen changes flow through the history layer, so the hardware back button
 // and in-app navigation stay in sync.
 bindNavigation({
-  applyScreen: (screen) =>
+  applyScreen: (screen, retour = false) =>
     useAppStore.setState(
       screen === 'hub'
-        ? { currentScreen: 'hub', activeMode: null }
-        : { currentScreen: screen }
+        ? { currentScreen: 'hub', activeMode: null, sens: retour ? -1 : 1 }
+        : { currentScreen: screen, sens: retour ? -1 : 1 }
     ),
   getScreen: () => useAppStore.getState()?.currentScreen ?? 'hub',
   peutQuitter: () => peutQuitterApplication(),

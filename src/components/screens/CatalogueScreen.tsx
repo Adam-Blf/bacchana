@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Button, Icon } from '@/components/ui'
+import { Button, Icon, Ligne } from '@/components/ui'
 import { useAppStore, useGameStore } from '@/stores'
 import { PLAYABLE_MODES, ouvertureDeTablee } from '@/core/engine/modeRegistry'
 import type { ModeDefinition } from '@/core/engine/types'
@@ -25,14 +25,14 @@ import { cn } from '@/utils'
  * comportements différents, ce qui est exactement le défaut qu'il corrige.
  */
 
-function Fiche({ mode, joueurs }: { mode: ModeDefinition; joueurs: number }) {
+function Fiche({ mode, joueurs, rang }: { mode: ModeDefinition; joueurs: number; rang: number }) {
   const navigateTo = useAppStore((s) => s.navigateTo)
   const setActiveMode = useAppStore((s) => s.setActiveMode)
   const ouvert = joueurs >= mode.minPlayers
   const manquants = mode.minPlayers - joueurs
 
   return (
-    <li>
+    <Ligne comme="li" rang={rang}>
       <button
         type="button"
         onClick={() => {
@@ -80,7 +80,7 @@ function Fiche({ mode, joueurs }: { mode: ModeDefinition; joueurs: number }) {
         </div>
         <Icon name="suivant" className="w-4 h-4 shrink-0 opacity-50" aria-hidden="true" />
       </button>
-    </li>
+    </Ligne>
   )
 }
 
@@ -128,8 +128,8 @@ export function CatalogueScreen() {
         </p>
 
         <ol className="space-y-2">
-          {ordonnes.map((mode) => (
-            <Fiche key={mode.id} mode={mode} joueurs={joueurs} />
+          {ordonnes.map((mode, rang) => (
+            <Fiche key={mode.id} mode={mode} joueurs={joueurs} rang={rang} />
           ))}
         </ol>
 

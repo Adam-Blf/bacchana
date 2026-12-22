@@ -140,6 +140,46 @@ body {
     background-clip: padding-box;
     caret-color: var(--color-ink);
   }
+
+  /* LES CASES A COCHER SE REDESSINENT ICI, consequence de la regle ci-dessus.
+     `appearance: none` retire aussi le dessin natif des cases : les sept de
+     l'application etaient INVISIBLES, cochees ou non - dont le consentement a la
+     mesure d'audience et les deux renonciations sans lesquelles le bouton d'achat
+     reste bloque. Trouve sur une capture le 2026-12-22 : la case existe, se clique
+     et s'annonce, aucune mesure de taille ou de contraste ne pouvait la voir.
+     Dessin en pseudo-elements, centre dans la zone : une case agrandie par son
+     padding (Reglages) garde un carre de 20 px. */
+  input[type='checkbox'] {
+    display: inline-grid;
+    place-content: center;
+    cursor: pointer;
+  }
+  input[type='checkbox']::before,
+  input[type='checkbox']::after {
+    content: '';
+    grid-area: 1 / 1;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+  }
+  input[type='checkbox']::before {
+    border: 2px solid var(--color-ink);
+    border-radius: 4px;
+    background: transparent;
+    transition: background-color 120ms ease-out;
+  }
+  input[type='checkbox']::after {
+    background: rgb(var(--c-sur-surimpression));
+    clip-path: polygon(20% 48%, 30% 38%, 43% 52%, 70% 24%, 80% 34%, 43% 72%);
+    transform: scale(0);
+    transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  input[type='checkbox']:checked::before {
+    background: rgb(var(--c-surimpression));
+  }
+  input[type='checkbox']:checked::after {
+    transform: scale(1);
+  }
 }
 
 /* Autofill iOS/WebKit : conserve le fond papier et l'encre de la DA. */

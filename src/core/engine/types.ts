@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod/mini'
 import type { ComponentType } from 'react'
 import type { IconName } from '@/components/ui/icon-names'
 
@@ -62,21 +62,17 @@ export const PROMPT_MODES: PromptMode[] = [
 // CONTENT PACK SCHEMA (aligned on bacchana-content/schema/content.schema.json)
 // ============================================
 
-export const PenaltySchema = z
-  .object({
-    sips: z.number().int().min(1).optional(),
-    shots: z.number().int().min(1).optional(),
-  })
-  .strict()
+export const PenaltySchema = z.strictObject({
+  sips: z.optional(z.int().check(z.minimum(1))),
+  shots: z.optional(z.int().check(z.minimum(1))),
+})
 
 export const RuleTypeSchema = z.enum(['instant', 'persistent', 'role'])
 
-export const RuleSchema = z
-  .object({
-    type: RuleTypeSchema,
-    durationTurns: z.number().int().min(1).optional(),
-  })
-  .strict()
+export const RuleSchema = z.strictObject({
+  type: RuleTypeSchema,
+  durationTurns: z.optional(z.int().check(z.minimum(1))),
+})
 
 export const TargetsSchema = z.enum([
   'self',
@@ -89,18 +85,16 @@ export const TargetsSchema = z.enum([
   'couple',
 ])
 
-export const PackItemSchema = z
-  .object({
-    id: z.string().regex(/^[a-z0-9-]+$/),
-    text: z.string().min(1),
-    textAlt: z.string().min(1).optional(),
-    penalty: PenaltySchema.optional(),
-    rule: RuleSchema.optional(),
-    targets: TargetsSchema.optional(),
-    tags: z.array(z.string()).optional(),
-    minPlayers: z.number().int().min(2).optional(),
-  })
-  .strict()
+export const PackItemSchema = z.strictObject({
+  id: z.string().check(z.regex(/^[a-z0-9-]+$/)),
+  text: z.string().check(z.minLength(1)),
+  textAlt: z.optional(z.string().check(z.minLength(1))),
+  penalty: z.optional(PenaltySchema),
+  rule: z.optional(RuleSchema),
+  targets: z.optional(TargetsSchema),
+  tags: z.optional(z.array(z.string())),
+  minPlayers: z.optional(z.int().check(z.minimum(2))),
+})
 
 export const IntensitySchema = z.enum(['soft', 'medium', 'hot', 'chaos'])
 
@@ -120,26 +114,22 @@ export const IntensitySchema = z.enum(['soft', 'medium', 'hot', 'chaos'])
  */
 export const GameModeSchema = z.enum(GAME_MODES as [GameMode, ...GameMode[]])
 
-export const PackMetaSchema = z
-  .object({
-    id: z.string().regex(/^[a-z0-9-]+$/),
-    mode: GameModeSchema,
-    lang: z.enum(['fr']),
-    title: z.string().min(1),
-    subtitle: z.string().optional(),
-    premium: z.boolean(),
-    minPlayers: z.number().int().min(2).optional(),
-    intensity: IntensitySchema.optional(),
-  })
-  .strict()
+export const PackMetaSchema = z.strictObject({
+  id: z.string().check(z.regex(/^[a-z0-9-]+$/)),
+  mode: GameModeSchema,
+  lang: z.enum(['fr']),
+  title: z.string().check(z.minLength(1)),
+  subtitle: z.optional(z.string()),
+  premium: z.boolean(),
+  minPlayers: z.optional(z.int().check(z.minimum(2))),
+  intensity: z.optional(IntensitySchema),
+})
 
-export const ContentPackSchema = z
-  .object({
-    schemaVersion: z.literal(1),
-    pack: PackMetaSchema,
-    items: z.array(PackItemSchema).min(1),
-  })
-  .strict()
+export const ContentPackSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  pack: PackMetaSchema,
+  items: z.array(PackItemSchema).check(z.minLength(1)),
+})
 
 export type Targets = z.infer<typeof TargetsSchema>
 export type PackItem = z.infer<typeof PackItemSchema>

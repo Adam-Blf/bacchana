@@ -426,7 +426,7 @@
     },
     {
       "id": "pic-039",
-      "text": "{player}, decris ton rencard le plus gênant en trois phrases exactement. Moins ? 3 pénalités.",
+      "text": "{player}, décris ton rencard le plus gênant en trois phrases exactement. Moins ? 3 pénalités.",
       "rule": {
         "type": "instant"
       },

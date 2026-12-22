@@ -85,7 +85,15 @@ export function SettingsScreen() {
             className="w-full flex items-center justify-between rounded-control bg-surface border-2 border-ink px-4 py-3 min-h-[52px] focus-ring-neon transition-colors"
           >
             <span className="font-sans font-bold text-sm text-ink flex items-center gap-2">
-              {isDark ? <Icon name="lune" className="w-4 h-4" aria-hidden="true" /> : <Icon name="soleil" className="w-4 h-4" aria-hidden="true" />}
+              <motion.span
+                key={isDark ? 'lune' : 'soleil'}
+                initial={{ rotate: -90, scale: 0.5 }}
+                animate={{ rotate: 0, scale: 1 }}
+                transition={{ duration: 0.25, ease: 'easeOut' }}
+                className="inline-flex"
+              >
+                <Icon name={isDark ? 'lune' : 'soleil'} className="w-4 h-4" aria-hidden="true" />
+              </motion.span>
               Thème {isDark ? 'sombre' : 'clair'}
             </span>
             <span className="font-mono text-[11px] uppercase tracking-widest text-ink-muted px-2 py-1 rounded-pill border border-border">

@@ -113,12 +113,27 @@ jobs:
       - name: Aucun document confidentiel suivi
         run: npm run check:confidentiel
 
+      # Ajoutees le 2026-12-22. Elles etaient vertes en local et absentes de la CI :
+      # `check:contenu` attendait que la dette passe sous 20 defauts, elle est a 0.
+      - name: Content guards (cards, accents, French typography, sequencer)
+        run: |
+          npm run check:contenu
+          npm run check:accents
+          npm run check:typo-fr
+          npm run check:sequenceur
+
       - name: Build
+        # Cles FACTICES : sans elles Sentry et PostHog disparaissent du build, et la
+        # garde d'entree ci-dessous validerait un bundle que personne ne recoit.
+        env:
+          VITE_SENTRY_DSN: https://0@o0.ingest.de.sentry.io/0
+          VITE_POSTHOG_KEY: phc_factice
+          VITE_REVENUECAT_TEST_STORE_KEY: factice
         run: npm run build
 
       # Apres le build, et c'est la seule facon de la faire tourner : elle lit
       # ce que le build a reellement produit, pas ce que le code a l'air de dire.
-      - name: Entry chunk guard (no game content before first paint)
+      - name: Entry chunk guard (no game content, no deferred SDK before first paint)
         run: npm run check:entree
 
       - name: Typography guard (no em dash, en dash, middle dot)

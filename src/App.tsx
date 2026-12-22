@@ -72,10 +72,15 @@ import { initMonitoring } from '@/lib/monitoring'
 import { getModeDefinition } from '@/core/engine/modeRegistry'
 
 // Screen transition variants
+//
+// `sens` vaut 1 quand on avance et -1 quand on revient : un retour qui glisse
+// comme un depart fait croire qu'on s'enfonce. Il passe par le `custom`
+// d'`AnimatePresence` et pas par une prop, parce que l'ecran qui SORT n'est plus
+// rendu : il garderait le sens de son arrivee.
 const screenVariants = {
-  initial: { opacity: 0, x: 50 },
+  initial: (sens: number) => ({ opacity: 0, x: 50 * sens }),
   animate: { opacity: 1, x: 0 },
-  exit: { opacity: 0, x: -50 },
+  exit: (sens: number) => ({ opacity: 0, x: -50 * sens }),
 }
 
 /**
@@ -102,7 +107,7 @@ const TRANSITION_ECRAN = { duration: 0.18, ease: [0.22, 1, 0.36, 1] } as const
 
 function App() {
   const { gamePhase, hasPlayers } = useGameStore()
-  const { currentScreen, activeMode, navigateTo } = useAppStore()
+  const { currentScreen, activeMode, navigateTo, sens } = useAppStore()
   const initEntitlement = useEntitlementStore((s) => s.init)
   const reponseAge = useAgeGateStore((s) => s.reponse)
 
@@ -201,6 +206,7 @@ function App() {
         return (
           <motion.div
             key="welcome"
+            custom={sens}
             variants={screenVariants}
             initial="initial"
             animate="animate"
@@ -215,6 +221,7 @@ function App() {
         return (
           <motion.div
             key="hub"
+            custom={sens}
             variants={screenVariants}
             initial="initial"
             animate="animate"
@@ -229,6 +236,7 @@ function App() {
         return (
           <motion.div
             key="rules"
+            custom={sens}
             variants={screenVariants}
             initial="initial"
             animate="animate"
@@ -243,6 +251,7 @@ function App() {
         return (
           <motion.div
             key="mode-rules"
+            custom={sens}
             variants={screenVariants}
             initial="initial"
             animate="animate"
@@ -257,6 +266,7 @@ function App() {
         return (
           <motion.div
             key="custom-rules"
+            custom={sens}
             variants={screenVariants}
             initial="initial"
             animate="animate"
@@ -271,6 +281,7 @@ function App() {
         return (
           <motion.div
             key="settings"
+            custom={sens}
             variants={screenVariants}
             initial="initial"
             animate="animate"
@@ -285,6 +296,7 @@ function App() {
         return (
           <motion.div
             key="catalogue"
+            custom={sens}
             variants={screenVariants}
             initial="initial"
             animate="animate"
@@ -299,6 +311,7 @@ function App() {
         return (
           <motion.div
             key="palmares"
+            custom={sens}
             variants={screenVariants}
             initial="initial"
             animate="animate"
@@ -372,7 +385,7 @@ function App() {
     <MotionConfig reducedMotion="user">
       <div className="relative overflow-x-clip">
         <Suspense fallback={<Loader libelle="ON SORT LE JEU" />}>
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" custom={sens}>
             {renderScreen()}
           </AnimatePresence>
         </Suspense>
