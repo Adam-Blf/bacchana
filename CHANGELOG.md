@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.66.0] - 2026-09-15
+## [0.69.0] - 2026-12-22
 
 ### Le mouvement repasse au tamis
 
@@ -34,6 +34,50 @@ design engineering d'Emil Kowalski). Aucun changement de direction : la v4
   (hub, regles personnalisees, regles du mode). Faux positif documente dans
   `.impeccable/config.json` : le filet de 2 points ne vit que sur mobile, sans
   arrondi, et redevient un filet d'un point la ou l'arrondi apparait.
+## [0.68.0] - 2026-10-09
+
+### Quitte ou Double : plus de point marqué sans répondre, plus d'addition
+
+« Raté » et « Bonne réponse » restent verrouillés tant que la réponse n'a pas été dévoilée. Après « Je distribue », le bouton « Bonne réponse » du joueur suivant apparaissait sous le même doigt, et un double tap créditait sa cagnotte avant même que sa question s'affiche. Test : `QuizScreen.test.tsx`, vu rouge sans le verrou.
+
+L'addition de fin disparaît de ce mode. Elle ne comptait que les pénalités prises, ni les cagnottes ni les distributions, et ne disait rien de la partie. La fin propose désormais la revanche ou un autre jeu, quitter rend la main au hub. `EcranDeMode` gagne l'option `sansAddition` : l'évènement `session_completed` part toujours, l'ardoise de la soirée ne reçoit plus rien de Quitte ou Double.
+
+## [0.67.0] - 2026-10-09
+
+### Les boutons d'entrée disent ce que l'on gagne
+
+Le dernier panneau de l'introduction devient « Composer ma tablée », et « Pousser la porte » devient « Choisir notre premier jeu » : chaque libellé annonce l'écran qui s'ouvre. Les scripts de parcours et le test de l'écran de tablée suivent.
+
+Le survol de « Une chaise de plus » et de la pastille Genre et statut passait leur bordure sous les 3:1 (2,65 en clair, 2,74 en sombre). Elle prend désormais la couleur pleine. Inventaire et mesures : `docs/boutons.md`.
+
+## [0.66.0] - 2026-10-08
+
+### Tout le jeu d'icones passe a Reicon
+
+Les 61 icones viennent desormais de Reicon (`reicon-react`, MIT), poids `Filled`,
+en SVG inline qui herite de `currentColor`. Le systeme de masques CSS et les 61
+fichiers de `public/icons/` disparaissent, ainsi que le script de rapatriement :
+rien a servir, rien a copier, un composant par dessin.
+
+`<Icon name="..." />` ne change pas : les noms sont des intentions, les deux
+cents appels n'ont pas bouge. Seule la table `GLYPHES` d'`Icon.tsx` relie un nom
+a un dessin.
+
+Onze glyphes n'ont pas d'equivalent honnete chez Reicon : pique, trefle, carreau,
+gemme (la dame au joyau), de, epee, roue, cerveau, bulle barree (chut), main qui
+tapote (appui) et balance. Leur trace d'origine est conserve en SVG inline dans un
+seul fichier (`src/components/ui/custom-icons.tsx`), avec la meme API que les
+icones Reicon (`size`, `weight`, `color`, `className`). A trancher par Adam :
+garder ces traces ou leur chercher un equivalent. `balance` n'a pas repris le
+marteau de juge : `marteau-juge` l'a deja, et le Tribunal aurait montre deux
+fois le meme dessin.
+
+`aide` prend `HelpCircle`, choix hors table commune.
+
+La garde `check_icons` est reecrite pour ce nouveau systeme : chaque nom declare
+a son dessin dans `GLYPHES` et inversement, aucune bibliotheque d'icones
+concurrente, aucun `public/icons/` ressuscite. Sa preuve en rouge rejoue quatre
+regressions. Les Mentions legales creditent Reicon au lieu de Phosphor.
 
 ## [0.65.0] - 2026-09-14
 
