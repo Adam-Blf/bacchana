@@ -39,7 +39,8 @@ interface OverlayEntry {
 type NavEntry = ScreenEntry | OverlayEntry
 
 interface NavBindings {
-  applyScreen: (screen: AppScreen) => void
+  /** `retour` est vrai quand on REMONTE la pile : la transition part alors dans l'autre sens. */
+  applyScreen: (screen: AppScreen, retour?: boolean) => void
   getScreen: () => AppScreen
   /**
    * Vrai quand il n'y a rien à protéger et que le geste de retour peut
@@ -87,7 +88,7 @@ function dernierEcran(): AppScreen | null {
 
 function appliquerDernierEcran() {
   const screen = dernierEcran()
-  if (screen) bindings?.applyScreen(screen)
+  if (screen) bindings?.applyScreen(screen, true)
 }
 
 function popEntries(count: number) {
@@ -225,7 +226,7 @@ export function navReplace(screen: AppScreen) {
 /** One step back - same path as the hardware/browser back button. */
 export function navBack() {
   if (!initialized) {
-    bindings?.applyScreen('hub')
+    bindings?.applyScreen('hub', true)
     return
   }
   window.history.back()
@@ -249,7 +250,7 @@ export function navBack() {
  */
 export function navHome() {
   if (!initialized) {
-    bindings?.applyScreen('hub')
+    bindings?.applyScreen('hub', true)
     return
   }
   // Un deroulement DEJA EN VOL n'en declenche pas un second.

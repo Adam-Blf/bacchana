@@ -22,6 +22,7 @@ const tick = () => new Promise((r) => setTimeout(r, 100))
 describe('navigation history layer', () => {
   let screen: AppScreen
   let applied: AppScreen[]
+  let sens: string[]
   // Faux par defaut : les tests simulent une partie en cours, donc la trappe de
   // sortie ramene sur l'ecran racine au lieu de fermer l'application - jsdom
   // n'a pas d'entree d'historique anterieure ou retomber.
@@ -31,11 +32,13 @@ describe('navigation history layer', () => {
     __resetNavigationForTests()
     screen = 'hub'
     applied = []
+    sens = []
     peutQuitter = false
     bindNavigation({
-      applyScreen: (s) => {
+      applyScreen: (s, retour) => {
         screen = s
         applied.push(s)
+        sens.push(retour ? 'retour' : 'avance')
       },
       getScreen: () => screen,
       peutQuitter: () => peutQuitter,
@@ -50,6 +53,17 @@ describe('navigation history layer', () => {
   it('pushes screens and applies them', () => {
     navPush('rules')
     expect(screen).toBe('rules')
+  })
+
+  // La transition d'ecran part dans l'autre sens quand on revient.
+  it('signale un retour, et seulement un retour', async () => {
+    navPush('rules')
+    window.history.back()
+    await tick()
+    navPush('settings')
+    navHome()
+    await tick()
+    expect(sens).toEqual(['avance', 'retour', 'avance', 'retour'])
   })
 
   it('does not stack duplicate consecutive screens', () => {

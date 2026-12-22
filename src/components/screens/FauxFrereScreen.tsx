@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo, useRef } from 'react'
 import { useEtatDeManche } from '@/stores/partieStore'
 import { motion, AnimatePresence } from 'framer-motion'
 import { EcranDeMode } from '@/components/game'
-import { Button, Icon } from '@/components/ui'
+import { Button, Chiffre, Icon, Ligne, Tampon } from '@/components/ui'
 import { useGameStore } from '@/stores'
 import {
   demarrerManche,
@@ -22,6 +22,12 @@ import {
 } from '@/core/engine/fauxFrereSession'
 import { haptic } from '@/utils/haptic'
 import { cn } from '@/utils'
+
+const ENTREE = {
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.2 },
+} as const
 
 /**
  * Le Faux Frère - la mécanique de bluff que l'étude bêta réclamait (9 réponses
@@ -185,7 +191,13 @@ export function FauxFrereScreen() {
 
       {/* --- Distribution : le téléphone tourne --- */}
       {etat.phase === 'distribution' && joueurCourant && (
-        <div className="flex-1 flex flex-col items-center justify-center text-center gap-6">
+        <motion.div
+          // La cle change a CHAQUE joueur : le passage du telephone se voit. Aucune
+          // animation de sortie ici, le mot du joueur precedent doit disparaitre net.
+          key={joueurCourant.id}
+          {...ENTREE}
+          className="flex-1 flex flex-col items-center justify-center text-center gap-6"
+        >
           <h2 className="font-display text-4xl uppercase tracking-tight text-ink">
             {joueurCourant.name}, à toi
           </h2>
@@ -247,12 +259,12 @@ export function FauxFrereScreen() {
             Le mot n&apos;est pas lu à voix haute par le lecteur d&apos;écran tant que tu
             n&apos;appuies pas.
           </p>
-        </div>
+        </motion.div>
       )}
 
       {/* --- Tour de parole --- */}
       {etat.phase === 'tour' && (
-        <div className="flex-1 flex flex-col items-center justify-center text-center gap-6">
+        <motion.div {...ENTREE} className="flex-1 flex flex-col items-center justify-center text-center gap-6">
           <Icon name="chut" className="w-16 h-16 text-surimpression" aria-hidden="true" />
           <h2 className="font-display text-4xl uppercase tracking-tight text-ink">
             Un mot chacun
@@ -272,7 +284,7 @@ export function FauxFrereScreen() {
           <Button variant="primary" className="w-full max-w-xs" onClick={lancerLeVote}>
             Passer au vote
           </Button>
-        </div>
+        </motion.div>
       )}
 
       {/* --- Vote --- */}
@@ -287,13 +299,14 @@ export function FauxFrereScreen() {
             </p>
           </div>
 
-          {etat.joueurs.map((j) => {
+          {etat.joueurs.map((j, rang) => {
             const voix = etat.votes[j.id] ?? 0
             return (
-              <div
+              <Ligne
                 key={j.id}
+                rang={rang}
                 className={cn(
-                  'flex items-center gap-3 rounded-control border p-3',
+                  'flex items-center gap-3 rounded-control border p-3 transition-colors',
                   voix > 0 ? 'border-surimpression bg-surimpression/10' : 'border-filet-clair'
                 )}
               >
@@ -313,7 +326,7 @@ export function FauxFrereScreen() {
                   className="w-8 text-center font-mono tabular-nums text-lg text-ink"
                   aria-label={`${voix} voix`}
                 >
-                  {voix}
+                  <Chiffre valeur={voix} />
                 </span>
                 <button
                   type="button"
@@ -323,7 +336,7 @@ export function FauxFrereScreen() {
                 >
                   +
                 </button>
-              </div>
+              </Ligne>
             )
           })}
 
@@ -364,7 +377,7 @@ export function FauxFrereScreen() {
             animate={{ opacity: 1, y: 0 }}
             className="flex-1 flex flex-col items-center justify-center text-center gap-5"
           >
-            <div
+            <Tampon
               className={cn(
                 'w-20 h-20 rounded-full flex items-center justify-center',
                 tableeGagne(etat) ? 'bg-success' : 'bg-danger'
@@ -375,7 +388,7 @@ export function FauxFrereScreen() {
                 className="w-10 h-10 text-sur-surimpression"
                 aria-hidden="true"
               />
-            </div>
+            </Tampon>
 
             <h2 className="font-display text-3xl uppercase tracking-tight text-ink px-4">
               {tableeGagne(etat)

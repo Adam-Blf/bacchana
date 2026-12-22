@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod/mini'
 import type { RouletteSegment } from '@/content/roulette'
 import { GameModeSchema, PenaltySchema, type PackItem } from './types'
 
@@ -11,20 +11,18 @@ import { GameModeSchema, PenaltySchema, type PackItem } from './types'
 export const CustomRuleKindSchema = z.enum(['prompt', 'roulette'])
 export type CustomRuleKind = z.infer<typeof CustomRuleKindSchema>
 
-export const CustomRuleSchema = z
-  .object({
-    id: z.string().min(1),
-    kind: CustomRuleKindSchema,
-    /** Texte de la règle. Supporte les jetons d'interpolation ({player}, {random}, ...). */
-    text: z.string().trim().min(1).max(280),
-    /** Modes à prompts ciblés. Absent = tous les modes à prompts. Ignoré pour la roulette. */
-    modes: z.array(GameModeSchema).optional(),
-    penalty: PenaltySchema.optional(),
-    enabled: z.boolean(),
-    createdAt: z.number(),
-    updatedAt: z.number(),
-  })
-  .strict()
+export const CustomRuleSchema = z.strictObject({
+  id: z.string().check(z.minLength(1)),
+  kind: CustomRuleKindSchema,
+  /** Texte de la règle. Supporte les jetons d'interpolation ({player}, {random}, ...). */
+  text: z.string().check(z.trim(), z.minLength(1), z.maxLength(280)),
+  /** Modes à prompts ciblés. Absent = tous les modes à prompts. Ignoré pour la roulette. */
+  modes: z.optional(z.array(GameModeSchema)),
+  penalty: z.optional(PenaltySchema),
+  enabled: z.boolean(),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+})
 
 export type CustomRule = z.infer<typeof CustomRuleSchema>
 

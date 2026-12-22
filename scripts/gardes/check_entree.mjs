@@ -15,6 +15,12 @@
  * gardes sont tous indifferents a l'endroit ou un octet atterrit ; seul le
  * build le sait, et il ne s'en plaint pas.
  *
+ * SECOND DEFAUT VERROUILLE, 2026-12-22. Sentry, importe dynamiquement, tombait
+ * dans le morceau fourre-tout `vendor` que l'entree importe statiquement :
+ * 1 060 Ko en production avant le premier ecran. Invisible en local et en CI, ou
+ * sans cle `VITE_SENTRY_DSN` le SDK disparait du build. La CI bat donc desormais
+ * avec des cles factices, et la garde refuse un SDK differe dans l'entree.
+ *
  * CE QUE CETTE GARDE NE VOIT PAS.
  *   - Le POIDS. Elle ne fixe aucun plafond de kilo-octets : un budget chiffre
  *     se perime a la premiere fonctionnalite legitime, et une garde qui crie a
@@ -72,12 +78,25 @@ for (const nom of entrees) {
   }
 }
 
+// Un SDK differe a son propre morceau, et l'entree ne le declare pas.
+const DIFFERES = ['vendor-monitoring', 'vendor-analytics', 'vendor-billing']
+const morceaux = readdirSync(join(DIST, 'assets'))
+for (const sdk of DIFFERES) {
+  if (entrees.some((nom) => nom.includes(sdk))) echecs.push(`${sdk} est charge avant le premier ecran`)
+}
+for (const nom of entrees) {
+  if (readFileSync(join(DIST, nom), 'utf8').includes('sentry.javascript')) {
+    echecs.push(`${nom} transporte Sentry, qui doit rester dans vendor-monitoring`)
+  }
+}
+const absents = DIFFERES.filter((sdk) => !morceaux.some((m) => m.startsWith(sdk)))
+
 if (echecs.length) {
   console.error('\nGarde entree : ECHEC\n')
   for (const e of echecs) console.error(`  - ${e}`)
   console.error(
-    '\nUn module du chemin de demarrage importe `@/content/paquets`. Les cartes se\n' +
-      "chargent avec l'ecran qui les sert, jamais avant le premier rendu.\n"
+    '\nCartes : un module du chemin de demarrage importe `@/content/paquets`, elles se\n' +
+      "chargent avec l'ecran qui les sert. SDK : voir `manualChunks` dans vite.config.ts.\n"
   )
   process.exit(1)
 }
@@ -87,3 +106,6 @@ console.log(
   `Entree : ${entrees.length} morceau(x), ${(poids / 1024).toFixed(1)} Ko, ` +
     `${temoins.length} cartes temoins verifiees, aucune dans le demarrage.`
 )
+if (absents.length) {
+  console.log(`  NON VERIFIE : ${absents.join(', ')} absent(s) de ce build, faute de cles VITE_*.`)
+}

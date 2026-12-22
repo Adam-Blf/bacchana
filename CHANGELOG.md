@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.69.0] - 2026-12-22
+
+### Les cases à cocher étaient invisibles
+
+Les sept cases de l'application, cochées ou non : la mesure d'audience, les jokers, « Mes règles », et surtout **les deux renonciations exigées avant l'achat**, sans lesquelles le bouton de paiement reste bloqué. La feuille de base pose `appearance: none` sur tous les champs depuis le 2026-08-02 et rien ne redessinait la case. Elle est dessinée au même endroit, avec une coche qui se pose.
+
+### L'ouverture télécharge moitié moins
+
+Mesuré avec les clés de production : le JavaScript demandé avant le premier écran passe de **383 à 204 Ko compressés**, et le précache de la PWA de 1 821 à 1 282 Ko.
+
+- **Sentry partait avec React.** `monitoring.ts` l'importe à la demande, mais `manualChunks` rangeait tout ce qu'il ne nommait pas dans un morceau `vendor` importé par l'entrée. Il a désormais son morceau, exclu du précache comme PostHog et RevenueCat.
+- **Le défaut était invisible en local et en CI** : sans `VITE_SENTRY_DSN`, Sentry disparaît du build. La CI bâtit maintenant avec des clés factices, et `check:entree` refuse un SDK différé dans l'entrée.
+- **Une config fantôme.** `tsc -b` écrivait un `vite.config.js` ignoré par git, que Vite préfère au `.ts` : toute modification de la configuration restait sans effet tant que `tsc` n'était pas relancé. Sa sortie part dans `node_modules/.tmp`.
+- `zod` devient `zod/mini` : mêmes schémas, même rigueur, 17 Ko compressés de moins à l'ouverture.
+
+### Le mouvement là où il manquait
+
+- **Revenir ne ressemble plus à avancer** : le retour glisse dans l'autre sens.
+- **Les chiffres changent à vue** : cagnotte, voix du Pilori, du Faux Frère et de Tu préfères.
+- **Les verdicts tombent comme un tampon** : Pilori, Baromètre, Faux Frère. Au Baromètre, la zone cible s'ouvre depuis son centre.
+- **Le Faux Frère** n'avait aucun mouvement avant sa révélation. Chaque passage de téléphone se voit, sans animation de sortie : le mot du joueur précédent disparaît net.
+- Le catalogue s'installe ligne à ligne, l'icône du thème pivote quand on en change.
+
+Les gestes communs vivent dans `src/components/ui/Mouvement.tsx`. Aucune boucle, rien d'autre que `transform` et `opacity`, et le réglage « réduire les animations » est respecté.
+
+### Contenu
+
+- **Une carte servait le mot « alcool »** (`qn-012`). La garde du lexique excluait les paquets JSON au motif que `bacchana-content` les garde, mais les cartes ont été réécrites ici sans y repasser. Elle les lit désormais. Un accent manquant corrigé (`pic-039`).
+- Les gardes `contenu`, `accents`, `typo-fr` et `sequenceur` entrent en CI.
+
+### Dépendances
+
+- 28 vulnérabilités connues ramenées à 5, toutes modérées et limitées aux outils de build.
+
 ## [0.68.0] - 2026-10-09
 
 ### Quitte ou Double : plus de point marqué sans répondre, plus d'addition

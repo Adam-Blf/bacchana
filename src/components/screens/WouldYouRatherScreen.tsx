@@ -5,7 +5,7 @@ import { idsDejaVus, useMarquerVu } from '@/stores/vuStore'
 import { usePreferencesStore } from '@/stores/preferencesStore'
 import { AnimatePresence, motion } from 'framer-motion'
 import { EcranDeMode } from '@/components/game'
-import { Button, Icon } from '@/components/ui'
+import { Button, Chiffre, Icon } from '@/components/ui'
 import { useGameStore } from '@/stores'
 import {
   allVoted,
@@ -196,7 +196,7 @@ export function WouldYouRatherScreen() {
                     minority === 'A' ? 'bg-card-red/20' : 'bg-aplat-3/60'
                   )}
                 >
-                  <p className="font-mono text-2xl font-bold tabular-nums text-card-ink">{A}</p>
+                  <p className="font-mono text-2xl font-bold tabular-nums text-card-ink"><Chiffre valeur={A} /></p>
                   <p className="font-sans text-xs text-card-ink/70 mt-1">{question.optionA}</p>
                 </div>
                 <div
@@ -205,7 +205,7 @@ export function WouldYouRatherScreen() {
                     minority === 'B' ? 'bg-card-red/20' : 'bg-aplat-2/60'
                   )}
                 >
-                  <p className="font-mono text-2xl font-bold tabular-nums text-card-ink">{B}</p>
+                  <p className="font-mono text-2xl font-bold tabular-nums text-card-ink"><Chiffre valeur={B} /></p>
                   <p className="font-sans text-xs text-card-ink/70 mt-1">{question.optionB}</p>
                 </div>
               </div>

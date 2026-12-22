@@ -30,7 +30,7 @@ describe('QuizScreen - on ne juge pas une réponse avant de l\'avoir vue', () =>
     expect(screen.getByRole('button', { name: /raté/i })).toBeDisabled()
 
     fireEvent.click(bonne)
-    expect(screen.getByText(/cagnotte : 0/i)).toBeInTheDocument()
+    expect(screen.getByText(/cagnotte :/i)).toHaveTextContent(/cagnotte : 0$/i)
 
     fireEvent.click(screen.getByRole('button', { name: /voir la réponse/i }))
     expect(screen.getByRole('button', { name: /bonne réponse/i })).toBeEnabled()

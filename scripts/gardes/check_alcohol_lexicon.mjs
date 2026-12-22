@@ -13,8 +13,11 @@
  * une fois" en garde permanente.
  *
  * Portée volontairement limitée à `src/**\/*.ts(x)`, hors `*.test.ts(x)` (fixtures de
- * test non expédiées en production) et hors `src/content/packs/**\/*.json` (JSON
- * synchronisé depuis `bacchana-content`, déjà gardé côté dépôt de contenu).
+ * test non expédiées en production), plus `src/content/packs/*.json`. Ces paquets
+ * étaient exclus au motif que le dépôt de contenu les garde déjà ; sauf que les
+ * cartes ont été réécrites ICI, sans y repasser, et `qn-012` a servi le mot
+ * « alcool » en production jusqu'au 2026-12-22. Dans une carte, contrairement à un
+ * écran légal, « alcool » n'a aucun usage légitime : il y est interdit aussi.
  *
  * "alcool" seul n'est PAS dans le lexique : les écrans légaux et l'onboarding
  * affirment légitimement "sans alcool" / "n'encourage pas l'alcool" - c'est le
@@ -124,16 +127,24 @@ function collectSourceFiles(dir) {
 
 const files = collectSourceFiles(SRC_DIR)
 
+const PACKS_DIR = join(SRC_DIR, 'content', 'packs')
+const packs = readdirSync(PACKS_DIR).filter((f) => f.endsWith('.json')).map((f) => join(PACKS_DIR, f))
+if (packs.length === 0) {
+  console.error('Lexique alcool : aucun paquet de cartes lu - la garde ne mesurerait rien.')
+  process.exit(1)
+}
+const LEXICON_CARTES = [...LEXICON, ['alcool (dans une carte)', frontieresUnicode(/\balcool\w*/i)]]
+
 // ============================================================
 // 3. Évaluation
 // ============================================================
 
 const findings = []
 
-for (const file of files) {
+for (const file of [...files, ...packs]) {
   const content = readFileSync(file, 'utf-8')
   const lines = content.split('\n')
-  for (const [label, pattern] of LEXICON) {
+  for (const [label, pattern] of file.endsWith('.json') ? LEXICON_CARTES : LEXICON) {
     lines.forEach((line, i) => {
       if (pattern.test(line)) {
         findings.push({ file: relative(join(__dirname, '..', '..'), file), line: i + 1, label, text: line.trim() })
@@ -143,7 +154,7 @@ for (const file of files) {
 }
 
 console.log('\nGarde du lexique alcool (scripts/gardes/check_alcohol_lexicon.mjs)\n')
-console.log(`${files.length} fichier(s) source scannés (src/**/*.ts(x), hors *.test.ts(x)).\n`)
+console.log(`${files.length} fichier(s) source scannés (src/**/*.ts(x), hors *.test.ts(x)) et ${packs.length} paquets de cartes.\n`)
 
 if (findings.length > 0) {
   console.error(`${findings.length} occurrence(s) interdite(s) détectée(s) :\n`)
